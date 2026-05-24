@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wonder Dynamic AI Studio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Inter',sans-serif;
+}
+
+body{
+background:#03050a;
+overflow:hidden;
+color:white;
+height:100vh;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:-1;
+}
+
+.app{
+display:flex;
+height:100vh;
+backdrop-filter:blur(10px);
+}
+
+.sidebar{
+width:260px;
+background:rgba(10,12,18,.7);
+border-right:1px solid rgba(255,255,255,.06);
+backdrop-filter:blur(25px);
+padding:20px;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+}
+
+.logo{
+font-size:24px;
+font-weight:800;
+background:linear-gradient(90deg,#ffffff,#b98cff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+margin-bottom:20px;
+}
+
+.search{
+width:100%;
+padding:14px;
+background:rgba(255,255,255,.04);
+border:1px solid rgba(255,255,255,.06);
+border-radius:14px;
+color:white;
+outline:none;
+margin-bottom:20px;
+}
+
+.nav{
+display:flex;
+flex-direction:column;
+gap:12px;
+}
+
+.nav button{
+background:rgba(255,255,255,.04);
+border:1px solid rgba(255,255,255,.06);
+padding:14px;
+border-radius:16px;
+color:white;
+cursor:pointer;
+transition:.35s;
+font-weight:500;
+text-align:left;
+}
+
+.nav button:hover{
+transform:translateX(6px);
+background:rgba(185,140,255,.15);
+box-shadow:0 0 20px rgba(185,140,255,.15);
+}
+
+.upload-box{
+margin-top:20px;
+padding:25px;
+border:1px dashed rgba(255,255,255,.15);
+border-radius:20px;
+text-align:center;
+background:rgba(255,255,255,.03);
+}
+
+.upload-box input{
+display:none;
+}
+
+.upload-btn{
+display:inline-block;
+padding:12px 18px;
+background:linear-gradient(135deg,#b98cff,#7564ff);
+border-radius:14px;
+cursor:pointer;
+margin-top:15px;
+font-weight:600;
+}
+
+.main{
+flex:1;
+display:flex;
+flex-direction:column;
+}
+
+.topbar{
+height:92px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 28px;
+background:rgba(7,9,14,.75);
+border-bottom:1px solid rgba(255,255,255,.05);
+backdrop-filter:blur(30px);
+}
+
+.top-left{
+display:flex;
+align-items:center;
+gap:28px;
+}
+
+.project-panel{
+display:flex;
+align-items:center;
+gap:14px;
+padding:12px 18px;
+border-radius:18px;
+background:rgba(255,255,255,.03);
+border:1px solid rgba(255,255,255,.06);
+}
+
+.project-icon{
+width:42px;
+height:42px;
+border-radius:14px;
+background:linear-gradient(135deg,#c998ff,#7260ff);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:18px;
+}
+
+.project-title{
+font-weight:700;
+font-size:15px;
+}
+
+.project-sub{
+font-size:12px;
+color:#888;
+margin-top:2px;
+}
+
+.beta-badge{
+color:#b98cff;
+font-weight:700;
+font-size:15px;
+}
+
+.top-center{
+display:flex;
+align-items:center;
+gap:14px;
+}
+
+.workflow-step{
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:8px;
+color:#7e8393;
+font-size:13px;
+font-weight:600;
+}
+
+.workflow-circle{
+width:38px;
+height:38px;
+border-radius:50%;
+border:2px solid rgba(255,255,255,.15);
+background:rgba(255,255,255,.02);
+}
+
+.active-step{
+color:white;
+}
+
+.active-step .workflow-circle{
+border-color:#d6a7ff;
+box-shadow:0 0 25px rgba(201,152,255,.55);
+}
+
+.workflow-line{
+width:55px;
+height:2px;
+background:rgba(255,255,255,.12);
+margin-bottom:22px;
+}
+
+.next-btn{
+padding:14px 28px;
+border:none;
+border-radius:16px;
+background:linear-gradient(135deg,#c998ff,#ff9cb7);
+color:white;
+font-weight:700;
+cursor:pointer;
+margin-left:12px;
+transition:.35s;
+}
+
+.next-btn:hover{
+transform:translateY(-3px);
+box-shadow:0 0 25px rgba(201,152,255,.35);
+}
+
+.top-right{
+display:flex;
+align-items:center;
+gap:18px;
+}
+
+.plan-panel{
+text-align:right;
+}
+
+.plan-time{
+font-size:13px;
+color:#888;
+}
+
+.plan-upgrade{
+font-weight:700;
+font-size:15px;
+}
+
+.toolbar-icons{
+display:flex;
+gap:12px;
+}
+
+.toolbar-btn{
+width:48px;
+height:48px;
+border-radius:16px;
+background:rgba(255,255,255,.04);
+border:1px solid rgba(255,255,255,.06);
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+transition:.35s;
+}
+
+.toolbar-btn:hover{
+background:rgba(185,140,255,.15);
+transform:translateY(-2px);
+}
+
+.window-controls{
+display:flex;
+gap:10px;
+}
+
+.control{
+width:14px;
+height:14px;
+border-radius:50%;
+}
+
+.red{background:#ff5f57;}
+.yellow{background:#ffbd2e;}
+.green{background:#28c840;}
+
+.status{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.status-dot{
+width:10px;
+height:10px;
+border-radius:50%;
+background:#6dff9f;
+box-shadow:0 0 15px #6dff9f;
+}
+
+.workspace{
+flex:1;
+display:flex;
+overflow:hidden;
+}
+
+.viewport-container{
+flex:1;
+padding:20px;
+display:flex;
+flex-direction:column;
+gap:20px;
+}
+
+.viewport{
+flex:1;
+background:rgba(255,255,255,.03);
+border:1px solid rgba(255,255,255,.05);
+border-radius:30px;
+position:relative;
+overflow:hidden;
+backdrop-filter:blur(15px);
+box-shadow:0 0 40px rgba(0,0,0,.3);
+}
+
+.video-preview{
+width:100%;
+height:100%;
+object-fit:cover;
+background:black;
+}
+
+.preview-overlay{
+position:absolute;
+top:20px;
+left:20px;
+right:20px;
+display:flex;
+justify-content:space-between;
+z-index:5;
+}
+
+.preview-badge{
+background:rgba(0,0,0,.4);
+padding:10px 16px;
+border-radius:16px;
+backdrop-filter:blur(20px);
+font-size:14px;
+border:1px solid rgba(255,255,255,.08);
+}
+
+.controls-bar{
+position:absolute;
+bottom:20px;
+left:20px;
+right:20px;
+height:80px;
+border-radius:24px;
+background:rgba(0,0,0,.4);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,.08);
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 25px;
+}
+
+.player-controls{
+display:flex;
+gap:15px;
+align-items:center;
+}
+
+.play-btn{
+width:60px;
+height:60px;
+border-radius:50%;
+border:none;
+background:linear-gradient(135deg,#c998ff,#7f5fff);
+color:white;
+font-size:20px;
+cursor:pointer;
+transition:.4s;
+}
+
+.play-btn:hover{
+transform:scale(1.1);
+}
+
+.timeline-wrapper{
+height:170px;
+background:rgba(255,255,255,.03);
+border:1px solid rgba(255,255,255,.05);
+border-radius:28px;
+padding:20px;
+backdrop-filter:blur(20px);
+}
+
+.timeline-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px;
+}
+
+.timeline-track{
+height:95px;
+border-radius:22px;
+background:#0b0e15;
+position:relative;
+overflow-x:auto;
+overflow-y:hidden;
+padding-top:34px;
+}
+
+.timeline-ruler{
+position:absolute;
+top:0;
+left:0;
+right:0;
+height:34px;
+display:flex;
+align-items:center;
+gap:70px;
+padding-left:120px;
+background:#11141d;
+color:#7c8192;
+font-size:12px;
+border-bottom:1px solid rgba(255,255,255,.06);
+min-width:1800px;
+}
+
+.track-layer{
+display:flex;
+align-items:center;
+height:58px;
+min-width:1800px;
+border-bottom:1px solid rgba(255,255,255,.04);
+position:relative;
+}
+
+.track-label{
+width:120px;
+height:100%;
+display:flex;
+align-items:center;
+padding-left:18px;
+background:#10131c;
+color:#aaa;
+font-size:14px;
+font-weight:600;
+position:sticky;
+left:0;
+z-index:10;
+border-right:1px solid rgba(255,255,255,.05);
+}
+
+.track-content{
+position:relative;
+flex:1;
+height:100%;
+}
+
+.timeline-clip{
+position:absolute;
+top:10px;
+height:38px;
+border-radius:12px;
+display:flex;
+align-items:center;
+padding:0 14px;
+font-size:13px;
+font-weight:700;
+color:white;
+cursor:grab;
+user-select:none;
+box-shadow:0 0 20px rgba(0,0,0,.25);
+transition:.3s;
+}
+
+.timeline-clip:hover{
+transform:scale(1.02);
+}
+
+.purple{background:linear-gradient(90deg,#8f5eff,#c998ff);}
+.blue{background:linear-gradient(90deg,#4d7cff,#60b2ff);}
+.pink{background:linear-gradient(90deg,#ff5ebc,#ff87d7);}
+.orange{background:linear-gradient(90deg,#ff9f43,#ffbe76);}
+.green{background:linear-gradient(90deg,#1dd1a1,#10ac84);}
+.cyan{background:linear-gradient(90deg,#48dbfb,#0abde3);}
+
+.playhead{
+position:absolute;
+top:0;
+left:220px;
+width:3px;
+height:100%;
+background:#ffffff;
+box-shadow:0 0 15px white;
+z-index:20;
+}
+
+.playhead::before{
+content:'';
+position:absolute;
+top:0;
+left:-6px;
+width:15px;
+height:15px;
+background:white;
+border-radius:50%;
+}
+
+.rightbar{
+width:320px;
+background:rgba(10,12,18,.75);
+border-left:1px solid rgba(255,255,255,.06);
+backdrop-filter:blur(25px);
+padding:20px;
+overflow-y:auto;
+}
+
+.panel-title{
+font-size:20px;
+font-weight:700;
+margin-bottom:20px;
+}
+
+.character-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+}
+
+.character-card{
+height:200px;
+background:rgba(255,255,255,.04);
+border:1px solid rgba(255,255,255,.08);
+border-radius:22px;
+overflow:hidden;
+position:relative;
+cursor:pointer;
+transition:.45s;
+}
+
+.character-card:hover{
+transform:translateY(-6px) scale(1.03);
+box-shadow:0 0 35px rgba(185,140,255,.25);
+}
+
+.character-card img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.character-name{
+position:absolute;
+bottom:10px;
+left:10px;
+right:10px;
+padding:10px;
+background:rgba(0,0,0,.45);
+backdrop-filter:blur(10px);
+border-radius:12px;
+font-weight:600;
+}
+
+.render-panel{
+margin-top:25px;
+padding:20px;
+background:rgba(255,255,255,.03);
+border:1px solid rgba(255,255,255,.06);
+border-radius:24px;
+}
+
+.progress-bar{
+width:100%;
+height:12px;
+border-radius:10px;
+background:#0f131d;
+overflow:hidden;
+margin-top:15px;
+}
+
+.progress-fill{
+width:0%;
+height:100%;
+background:linear-gradient(90deg,#c998ff,#6d5fff);
+transition:1s;
+}
+
+.render-btn{
+width:100%;
+padding:14px;
+border:none;
+margin-top:18px;
+border-radius:16px;
+background:linear-gradient(135deg,#c998ff,#7d5fff);
+color:white;
+font-weight:700;
+cursor:pointer;
+transition:.35s;
+}
+
+.render-btn:hover{
+transform:translateY(-3px);
+}
+
+.ffmpeg-log{
+margin-top:15px;
+font-size:13px;
+line-height:1.8;
+color:#aaa;
+height:100px;
+overflow:auto;
+}
+
+.glow{
+position:absolute;
+width:500px;
+height:500px;
+background:radial-gradient(circle,#b98cff33,transparent 70%);
+filter:blur(80px);
+right:-150px;
+top:-150px;
+pointer-events:none;
+}
+
+::-webkit-scrollbar{
+width:6px;
+height:6px;
+}
+
+::-webkit-scrollbar-thumb{
+background:#8f5eff;
+border-radius:20px;
+}
+
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="app">
+
+<div class="sidebar">
+
+<div>
+<div class="logo">WonderStudio</div>
+
+<input class="search" placeholder="Search Project" />
+
+<div class="nav">
+<button>Dashboard</button>
+<button>AI Characters</button>
+<button>Scenes</button>
+<button>Motion Capture</button>
+<button>Timeline Editor</button>
+<button>Rendering</button>
+<button>Export</button>
+</div>
+
+<div class="upload-box">
+<h3>Upload Scene</h3>
+<p style="margin-top:10px;color:#aaa;font-size:14px;">Upload videos to preview and edit.</p>
+
+<label for="videoUpload" class="upload-btn">Upload Video</label>
+<input type="file" id="videoUpload" accept="video/*">
+</div>
+</div>
+
+<div style="font-size:13px;color:#888;">
+Wonder Dynamic AI Studio v1.0
+</div>
+
+</div>
+
+<div class="main">
+
+<div class="topbar">
+
+<div class="top-left">
+
+<div class="project-panel">
+<div class="project-icon">🏠</div>
+<div>
+<div class="project-title">My Project</div>
+<div class="project-sub">Wonder Dynamic Studio</div>
+</div>
+</div>
+
+<div class="beta-badge">•Beta</div>
+
+</div>
+
+<div class="top-center">
+
+<div class="workflow-step active-step">
+<div class="workflow-circle"></div>
+<span>Edit</span>
+</div>
+
+<div class="workflow-line"></div>
+
+<div class="workflow-step">
+<div class="workflow-circle"></div>
+<span>Actor</span>
+</div>
+
+<div class="workflow-line"></div>
+
+<div class="workflow-step">
+<div class="workflow-circle"></div>
+<span>Export</span>
+</div>
+
+<button class="next-btn">Next</button>
+
+</div>
+
+<div class="top-right">
+
+<div class="plan-panel">
+<div class="plan-time">15 seconds left</div>
+<div class="plan-upgrade">Purchase a New Plan</div>
+</div>
+
+<div class="toolbar-icons">
+<div class="toolbar-btn">👤</div>
+<div class="toolbar-btn">⚙</div>
+</div>
+
+</div>
+
+</div>
+
+<div class="workspace">
+
+<div class="viewport-container">
+
+<div class="viewport-container">
+
+<div class="viewport">
+
+<div class="glow"></div>
+
+<video class="video-preview" id="videoPreview" controls>
+<source src="" type="video/mp4">
+</video>
+
+<div class="controls-bar">
+
+<div class="player-controls">
+<button class="play-btn" id="playPause">▶</button>
+<div>
+<div style="font-weight:700">Live Preview</div>
+<div style="font-size:13px;color:#aaa;">Three.js AI Render Engine</div>
+</div>
+</div>
+
+<div>
+<select style="background:#121722;color:white;border:none;padding:12px 18px;border-radius:12px;outline:none;">
+<option>Fit</option>
+<option>Fill</option>
+<option>Cinema</option>
+</select>
+</div>
+
+</div>
+
+</div>
+
+<div class="timeline-wrapper">
+
+<div class="timeline-header">
+<h3>Timeline</h3>
+<span style="color:#999">Wonder Dynamic Real Timeline</span>
+</div>
+
+<div class="timeline-track" id="timeline">
+
+<div class="timeline-ruler">
+<div>00:00</div>
+<div>00:05</div>
+<div>00:10</div>
+<div>00:15</div>
+<div>00:20</div>
+<div>00:25</div>
+<div>00:30</div>
+<div>00:35</div>
+<div>00:40</div>
+<div>00:45</div>
+<div>00:50</div>
+<div>00:55</div>
+<div>01:00</div>
+</div>
+
+<div class="track-layer">
+<div class="track-label">Video</div>
+<div class="track-content">
+<div class="timeline-clip purple" style="width:340px; left:40px;">Main Scene</div>
+<div class="timeline-clip blue" style="width:240px; left:420px;">Character AI</div>
+<div class="timeline-clip pink" style="width:200px; left:700px;">Motion Capture</div>
+</div>
+</div>
+
+<div class="track-layer">
+<div class="track-label">Effects</div>
+<div class="track-content">
+<div class="timeline-clip orange" style="width:260px; left:180px;">Lighting FX</div>
+<div class="timeline-clip green" style="width:300px; left:520px;">Particle System</div>
+</div>
+</div>
+
+<div class="track-layer">
+<div class="track-label">Audio</div>
+<div class="track-content">
+<div class="timeline-clip cyan" style="width:760px; left:50px;">Audio Track</div>
+</div>
+</div>
+
+<div class="playhead" id="playhead"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="rightbar">
+
+<div class="panel-title">AI Characters</div>
+
+<div class="character-grid">
+
+<div class="character-card">
+<img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1200&auto=format&fit=crop">
+<div class="character-name">Nick</div>
+</div>
+
+<div class="character-card">
+<img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1200&auto=format&fit=crop">
+<div class="character-name">Sandy</div>
+</div>
+
+<div class="character-card">
+<img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=1200&auto=format&fit=crop">
+<div class="character-name">Maria</div>
+</div>
+
+<div class="character-card">
+<img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1200&auto=format&fit=crop">
+<div class="character-name">ASO</div>
+</div>
+
+<div class="character-card">
+<img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1200&auto=format&fit=crop">
+<div class="character-name">Charlie</div>
+</div>
+
+<div class="character-card">
+<img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1200&auto=format&fit=crop">
+<div class="character-name">Meera</div>
+</div>
+
+</div>
+
+
+<div class="panel-title">AI Characters</div>
+
+<div class="character-grid">
+
+<div class="character-card">
+<img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1200&auto=format&fit=crop">
+<div class="character-name">Nick</div>
+</div>
+
+<div class="character-card">
+<img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1200&auto=format&fit=crop">
+<div class="character-name">Sandy</div>
+</div>
+
+<div class="character-card">
+<img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=1200&auto=format&fit=crop">
+<div class="character-name">Maria</div>
+</div>
+
+<div class="character-card">
+<img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1200&auto=format&fit=crop">
+<div class="character-name">ASO</div>
+</div>
+
+</div>
+
+<div class="render-panel">
+
+<h3>FFmpeg Rendering Pipeline</h3>
+<p style="margin-top:10px;color:#999;font-size:14px;">
+AI cinematic export engine.
+</p>
+
+<div class="progress-bar">
+<div class="progress-fill" id="progressFill"></div>
+</div>
+
+<button class="render-btn" id="renderBtn">
+Start Rendering
+</button>
+
+<div class="ffmpeg-log" id="ffmpegLog">
+FFmpeg Engine Ready...<br>
+GPU Acceleration Enabled...<br>
+Three.js Renderer Connected...<br>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+
+const renderer = new THREE.WebGLRenderer({
+canvas: document.getElementById('bg'),
+alpha:true
+});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+
+const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
+const material = new THREE.MeshBasicMaterial({
+color:0xb98cff,
+wireframe:true
+});
+
+const torus = new THREE.Mesh(geometry, material);
+scene.add(torus);
+
+camera.position.z = 30;
+
+function animate(){
+requestAnimationFrame(animate);
+
+ torus.rotation.x += 0.003;
+ torus.rotation.y += 0.004;
+
+ renderer.render(scene, camera);
+}
+
+animate();
+
+window.addEventListener('resize',()=>{
+renderer.setSize(window.innerWidth,window.innerHeight);
+camera.aspect = window.innerWidth/window.innerHeight;
+camera.updateProjectionMatrix();
+});
+
+const upload = document.getElementById('videoUpload');
+const video = document.getElementById('videoPreview');
+
+upload.addEventListener('change', function(e){
+const file = e.target.files[0];
+if(file){
+const url = URL.createObjectURL(file);
+video.src = url;
+video.play();
+}
+});
+
+const playBtn = document.getElementById('playPause');
+
+playBtn.addEventListener('click',()=>{
+if(video.paused){
+video.play();
+playBtn.innerHTML='⏸';
+}else{
+video.pause();
+playBtn.innerHTML='▶';
+}
+});
+
+const clips = document.querySelectorAll('.timeline-clip');
+const timeline = document.getElementById('timeline');
+const playhead = document.getElementById('playhead');
+
+let dragged = null;
+let offsetX = 0;
+
+clips.forEach(clip=>{
+
+clip.addEventListener('mousedown',(e)=>{
+dragged = clip;
+offsetX = e.clientX - clip.offsetLeft;
+});
+
+});
+
+document.addEventListener('mousemove',(e)=>{
+if(!dragged) return;
+
+const x = e.clientX - offsetX;
+dragged.style.left = x + 'px';
+});
+
+document.addEventListener('mouseup',()=>{
+dragged = null;
+});
+
+let playing = false;
+let playheadPosition = 220;
+
+function animatePlayhead(){
+if(playing){
+playheadPosition += 1;
+playhead.style.left = playheadPosition + 'px';
+requestAnimationFrame(animatePlayhead);
+}
+}
+
+playBtn.addEventListener('click',()=>{
+playing = !playing;
+
+if(playing){
+animatePlayhead();
+}else{
+cancelAnimationFrame(animatePlayhead);
+}
+});
+
+const renderBtn = document.getElementById('renderBtn');
+const progressFill = document.getElementById('progressFill');
+const ffmpegLog = document.getElementById('ffmpegLog');
+
+renderBtn.addEventListener('click',()=>{
+
+let progress = 0;
+
+ffmpegLog.innerHTML += 'Initializing FFmpeg Render Pipeline...<br>';
+
+const interval = setInterval(()=>{
+progress += 10;
+progressFill.style.width = progress + '%';
+
+ffmpegLog.innerHTML += `Rendering Frame Batch ${progress}/100...<br>`;
+ffmpegLog.scrollTop = ffmpegLog.scrollHeight;
+
+if(progress >= 100){
+clearInterval(interval);
+ffmpegLog.innerHTML += 'Export Completed Successfully.<br>';
+}
+
+},700);
+
+});
+
+gsap.from('.sidebar',{
+x:-120,
+opacity:0,
+duration:1.3,
+ease:'power4.out'
+});
+
+gsap.from('.rightbar',{
+x:120,
+opacity:0,
+duration:1.3,
+ease:'power4.out'
+});
+
+gsap.from('.viewport',{
+scale:.8,
+opacity:0,
+duration:1.5,
+ease:'power4.out'
+});
+
+gsap.from('.timeline-wrapper',{
+y:100,
+opacity:0,
+duration:1.3,
+ease:'power4.out'
+});
+
+</script>
+
+</body>
+</html>
+
